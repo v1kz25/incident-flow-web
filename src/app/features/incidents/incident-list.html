@@ -22,6 +22,8 @@
           <th scope="col">Severidad</th>
           <th scope="col">Estado</th>
           <th scope="col">Autor</th>
+          <th scope="col">Responsable</th>
+          <th scope="col">Equipo</th>
           <th scope="col">Creado</th>
         </tr>
       </thead>
@@ -34,6 +36,8 @@
             <td>{{ severityLabels[incident.severity] }}</td>
             <td>{{ statusLabels[incident.status] }}</td>
             <td>{{ incident.reporter.displayName }}</td>
+            <td>{{ incident.assignee?.displayName ?? 'Sin asignar' }}</td>
+            <td>{{ incident.team?.name ?? 'Sin equipo' }}</td>
             <td>{{ incident.createdAt | date: 'short' }}</td>
           </tr>
         }

@@ -3,6 +3,10 @@
   @if (auth.user(); as user) {
     <nav aria-label="Principal">
       <a routerLink="/incidents">Incidentes</a>
+      <a routerLink="/teams">Equipos</a>
+      @if (auth.hasAnyRole('AGENT', 'ADMIN')) {
+        <a routerLink="/users">Usuarios</a>
+      }
     </nav>
     <p class="session">
       <span>{{ user.displayName }} · {{ roleLabels[user.role] }}</span>

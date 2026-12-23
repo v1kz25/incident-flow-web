@@ -1,0 +1,37 @@
+<section aria-labelledby="users-title">
+  <h1 id="users-title">Usuarios</h1>
+  <p>Directorio para asignar responsables. Solo agentes y administradores pueden consultarlo.</p>
+
+  @if (loading()) {
+    <p role="status">Cargando usuarios…</p>
+  } @else if (errorMessage(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+    <button type="button" (click)="load()">Reintentar</button>
+  } @else if (users().length === 0) {
+    <p>No hay usuarios registrados.</p>
+  } @else {
+    <table>
+      <caption class="visually-hidden">
+        Listado de usuarios
+      </caption>
+      <thead>
+        <tr>
+          <th scope="col">Nombre</th>
+          <th scope="col">Correo</th>
+          <th scope="col">Rol</th>
+          <th scope="col">Equipo</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (user of users(); track user.id) {
+          <tr>
+            <td>{{ user.displayName }}</td>
+            <td>{{ user.email }}</td>
+            <td>{{ roleLabels[user.role] }}</td>
+            <td>{{ user.team?.name ?? 'Sin equipo' }}</td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  }
+</section>

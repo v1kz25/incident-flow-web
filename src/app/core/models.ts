@@ -51,6 +51,17 @@ export interface CreateIncidentRequest {
   severity: Severity;
 }
 
+export interface UpdateIncidentStatusRequest {
+  status: IncidentStatus;
+  version: number;
+}
+
+export interface AssignIncidentRequest {
+  assigneeId: number | null;
+  teamId: number | null;
+  version: number;
+}
+
 export interface ApiErrorBody {
   timestamp?: string;
   status?: number;
