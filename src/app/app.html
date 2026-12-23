@@ -1,5 +1,15 @@
+<header class="topbar">
+  <a routerLink="/" class="brand">IncidentFlow</a>
+  @if (auth.user(); as user) {
+    <nav aria-label="Principal">
+      <a routerLink="/incidents">Incidentes</a>
+    </nav>
+    <p class="session">
+      <span>{{ user.displayName }} · {{ roleLabels[user.role] }}</span>
+      <button type="button" (click)="logout()">Cerrar sesión</button>
+    </p>
+  }
+</header>
 <main>
-  <h1>IncidentFlow</h1>
-  <p>Proyecto inicial preparado para empezar.</p>
   <router-outlet />
 </main>
