@@ -62,12 +62,23 @@ export interface AssignIncidentRequest {
   version: number;
 }
 
+export interface UpdateIncidentRequest {
+  title: string;
+  description: string;
+  severity: Severity;
+  version: number;
+}
+
 export interface ApiErrorBody {
   timestamp?: string;
   status?: number;
   error?: string;
   message?: string;
   path?: string;
+}
+
+export interface ConflictResponse extends ApiErrorBody {
+  current?: Incident;
 }
 
 export const SEVERITIES: readonly Severity[] = ['LOW', 'MEDIUM', 'HIGH', 'CRITICAL'];

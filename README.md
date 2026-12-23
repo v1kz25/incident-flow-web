@@ -14,4 +14,4 @@ Cuentas de demostración de la API:
 - alex@incidentflow.local / agent123 (AGENT)
 - admin@incidentflow.local / admin123 (ADMIN)
 
-Un REQUESTER solo ve y consulta sus incidentes. AGENT y ADMIN ven todos, cambian el estado (`OPEN` → `INVESTIGATING` → `RESOLVED`) y asignan responsable y equipo. La interfaz oculta acciones según el rol, pero la autorización real la aplica la API. Toda mutación envía el campo `version` del incidente.
+Un REQUESTER solo ve y consulta sus incidentes. AGENT y ADMIN ven todos, cambian el estado (`OPEN` → `INVESTIGATING` → `RESOLVED`) y asignan responsable y equipo. La interfaz oculta acciones según el rol, pero la autorización real la aplica la API. Toda mutación envía el campo `version`. Si otra persona guardó antes, la API responde 409 y la web muestra el incidente actual sin pisar ese cambio. Un incidente `RESOLVED` no se edita.

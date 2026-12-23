@@ -22,6 +22,14 @@ dt {
   color: #9b1c1c;
 }
 
+.conflict {
+  margin: 1rem 0;
+  padding: 0.85rem 1rem;
+  border: 1px solid #c47b12;
+  border-radius: 0.5rem;
+  background: #fff6e8;
+}
+
 .ok {
   color: #0f6b3c;
 }
@@ -48,6 +56,8 @@ label {
   font-weight: 600;
 }
 
+input,
+textarea,
 select {
   padding: 0.55rem 0.7rem;
   border: 1px solid #b7c0cc;

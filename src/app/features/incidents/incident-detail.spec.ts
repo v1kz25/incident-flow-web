@@ -100,7 +100,10 @@ describe('IncidentDetail', () => {
     team.value = '1';
     team.dispatchEvent(new Event('change'));
     fixture.detectChanges();
-    fixture.nativeElement.querySelector('form').dispatchEvent(new Event('submit'));
+    const assignmentForm = fixture.nativeElement.querySelector(
+      '[aria-labelledby="assignment-title"] form',
+    ) as HTMLFormElement;
+    assignmentForm.dispatchEvent(new Event('submit'));
 
     const assignReq = http.expectOne('/api/incidents/10/assignment');
     expect(assignReq.request.body).toEqual({ assigneeId: 2, teamId: 1, version: 1 });
@@ -147,5 +150,181 @@ describe('IncidentDetail', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain('No se puede pasar de OPEN a RESOLVED');
+  });
+
+  it('guarda la edición con la versión leída', async () => {
+    auth.login({ email: requester.email, password: 'requester123' }).subscribe();
+    http
+      .expectOne('/api/auth/login')
+      .flush({ token: 'jwt-token', tokenType: 'Bearer', user: requester });
+
+    const fixture = TestBed.createComponent(IncidentDetail);
+    fixture.detectChanges();
+    http.expectOne('/api/incidents/10').flush(openIncident);
+    http.expectOne('/api/teams').flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const title = fixture.nativeElement.querySelector('#edit-title-input') as HTMLInputElement;
+    title.value = 'Título de Nora';
+    title.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+
+    const editForm = fixture.nativeElement.querySelector(
+      '[aria-labelledby="edit-title"] form',
+    ) as HTMLFormElement;
+    editForm.dispatchEvent(new Event('submit'));
+
+    const req = http.expectOne('/api/incidents/10');
+    expect(req.request.method).toBe('PATCH');
+    expect(req.request.body).toEqual({
+      title: 'Título de Nora',
+      description: 'El login no responde',
+      severity: 'HIGH',
+      version: 0,
+    });
+    req.flush({ ...openIncident, title: 'Título de Nora', version: 1 });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Título de Nora');
+    expect(fixture.nativeElement.textContent).toContain('Incidente actualizado.');
+  });
+
+  it('ante un 409 muestra el incidente actual y no da por guardado el cambio local', async () => {
+    auth.login({ email: requester.email, password: 'requester123' }).subscribe();
+    http
+      .expectOne('/api/auth/login')
+      .flush({ token: 'jwt-token', tokenType: 'Bearer', user: requester });
+
+    const fixture = TestBed.createComponent(IncidentDetail);
+    fixture.detectChanges();
+    http.expectOne('/api/incidents/10').flush(openIncident);
+    http.expectOne('/api/teams').flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    const title = fixture.nativeElement.querySelector('#edit-title-input') as HTMLInputElement;
+    title.value = 'Título local';
+    title.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector('[aria-labelledby="edit-title"] form') as HTMLFormElement
+    ).dispatchEvent(new Event('submit'));
+
+    http.expectOne('/api/incidents/10').flush(
+      {
+        message:
+          'El incidente cambió desde la última lectura. Recarga los datos e inténtalo de nuevo.',
+        current: { ...openIncident, title: 'Título de Alex', version: 1 },
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'El incidente cambió desde la última lectura. Recarga los datos e inténtalo de nuevo.',
+    );
+    expect(fixture.nativeElement.textContent).toContain('Título de Alex');
+    expect(
+      (fixture.nativeElement.querySelector('#edit-title-input') as HTMLInputElement).value,
+    ).toBe('Título de Alex');
+    expect(fixture.nativeElement.textContent).not.toContain('Incidente actualizado.');
+  });
+
+  it('tras un conflicto permite reintentar con la versión actual', async () => {
+    auth.login({ email: requester.email, password: 'requester123' }).subscribe();
+    http
+      .expectOne('/api/auth/login')
+      .flush({ token: 'jwt-token', tokenType: 'Bearer', user: requester });
+
+    const fixture = TestBed.createComponent(IncidentDetail);
+    fixture.detectChanges();
+    http.expectOne('/api/incidents/10').flush(openIncident);
+    http.expectOne('/api/teams').flush([]);
+    fixture.detectChanges();
+
+    (
+      fixture.nativeElement.querySelector('[aria-labelledby="edit-title"] form') as HTMLFormElement
+    ).dispatchEvent(new Event('submit'));
+    http.expectOne('/api/incidents/10').flush(
+      {
+        message:
+          'El incidente cambió desde la última lectura. Recarga los datos e inténtalo de nuevo.',
+        current: { ...openIncident, title: 'Título de Alex', version: 1 },
+      },
+      { status: 409, statusText: 'Conflict' },
+    );
+    fixture.detectChanges();
+
+    const title = fixture.nativeElement.querySelector('#edit-title-input') as HTMLInputElement;
+    title.value = 'Segunda';
+    title.dispatchEvent(new Event('input'));
+    fixture.detectChanges();
+    (
+      fixture.nativeElement.querySelector('[aria-labelledby="edit-title"] form') as HTMLFormElement
+    ).dispatchEvent(new Event('submit'));
+
+    const retry = http.expectOne('/api/incidents/10');
+    expect(retry.request.body.version).toBe(1);
+    retry.flush({ ...openIncident, title: 'Segunda', version: 2 });
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain('Segunda');
+    expect(fixture.nativeElement.textContent).toContain('Incidente actualizado.');
+  });
+
+  it('oculta la edición cuando el incidente está resuelto', async () => {
+    const fixture = TestBed.createComponent(IncidentDetail);
+    fixture.detectChanges();
+    http.expectOne('/api/incidents/10').flush({ ...openIncident, status: 'RESOLVED', version: 2 });
+    http.expectOne('/api/teams').flush([]);
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'Un incidente resuelto no admite edición de contenido.',
+    );
+    expect(fixture.nativeElement.querySelector('#edit-title-input')).toBeNull();
+  });
+
+  it('muestra un 403 si se intenta una acción sin permiso', async () => {
+    auth.login({ email: agent.email, password: 'agent123' }).subscribe();
+    http
+      .expectOne('/api/auth/login')
+      .flush({ token: 'jwt-token', tokenType: 'Bearer', user: agent });
+
+    const fixture = TestBed.createComponent(IncidentDetail);
+    fixture.detectChanges();
+    http.expectOne('/api/incidents/10').flush(openIncident);
+    http.expectOne('/api/teams').flush([]);
+    http.expectOne('/api/users').flush([]);
+    fixture.detectChanges();
+
+    const advance = [...fixture.nativeElement.querySelectorAll('button')].find((button) =>
+      (button as HTMLButtonElement).textContent?.includes('Pasar a En investigación'),
+    ) as HTMLButtonElement;
+    advance.click();
+    http
+      .expectOne('/api/incidents/10/status')
+      .flush(
+        { message: 'No tienes permiso para realizar esta operación' },
+        { status: 403, statusText: 'Forbidden' },
+      );
+    fixture.detectChanges();
+    await fixture.whenStable();
+    fixture.detectChanges();
+
+    expect(fixture.nativeElement.textContent).toContain(
+      'No tienes permiso para realizar esta operación',
+    );
   });
 });
