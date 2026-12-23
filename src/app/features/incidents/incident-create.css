@@ -1,0 +1,47 @@
+.panel {
+  max-width: 40rem;
+}
+
+form {
+  display: grid;
+  gap: 1rem;
+}
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+label {
+  font-weight: 600;
+}
+
+input,
+textarea,
+select {
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #b7c0cc;
+  border-radius: 0.4rem;
+  font: inherit;
+}
+
+button {
+  justify-self: start;
+  padding: 0.55rem 1rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #1d4f91;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.7;
+  cursor: wait;
+}
+
+.alert,
+.field-error {
+  color: #9b1c1c;
+}

@@ -1,0 +1,65 @@
+<section class="panel" aria-labelledby="create-title">
+  <p><a routerLink="/incidents">Volver al listado</a></p>
+  <h1 id="create-title">Nuevo incidente</h1>
+  <p>El incidente se crea en estado abierto.</p>
+
+  @if (errorMessage(); as message) {
+    <p class="alert" role="alert">{{ message }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="submit()" novalidate>
+    <div class="field">
+      <label for="title">Título</label>
+      <input
+        id="title"
+        formControlName="title"
+        maxlength="160"
+        [attr.aria-invalid]="form.controls.title.touched && form.controls.title.invalid"
+      />
+      @if (form.controls.title.touched && form.controls.title.hasError('required')) {
+        <p class="field-error">El título es obligatorio</p>
+      } @else if (form.controls.title.touched && form.controls.title.hasError('maxlength')) {
+        <p class="field-error">El título no puede superar 160 caracteres</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="description">Descripción</label>
+      <textarea
+        id="description"
+        formControlName="description"
+        rows="6"
+        maxlength="4000"
+        [attr.aria-invalid]="form.controls.description.touched && form.controls.description.invalid"
+      ></textarea>
+      @if (form.controls.description.touched && form.controls.description.hasError('required')) {
+        <p class="field-error">La descripción es obligatoria</p>
+      } @else if (
+        form.controls.description.touched && form.controls.description.hasError('maxlength')
+      ) {
+        <p class="field-error">La descripción no puede superar 4000 caracteres</p>
+      }
+    </div>
+
+    <div class="field">
+      <label for="severity">Severidad</label>
+      <select
+        id="severity"
+        formControlName="severity"
+        [attr.aria-invalid]="form.controls.severity.touched && form.controls.severity.invalid"
+      >
+        <option value="">Selecciona una severidad</option>
+        @for (severity of severities; track severity) {
+          <option [value]="severity">{{ severityLabels[severity] }}</option>
+        }
+      </select>
+      @if (form.controls.severity.touched && form.controls.severity.hasError('required')) {
+        <p class="field-error">La severidad es obligatoria</p>
+      }
+    </div>
+
+    <button type="submit" [disabled]="submitting()">
+      {{ submitting() ? 'Creando…' : 'Crear incidente' }}
+    </button>
+  </form>
+</section>
