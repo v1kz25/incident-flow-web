@@ -228,7 +228,7 @@ describe('IncidentDetail', () => {
     fixture.detectChanges();
 
     expect(fixture.nativeElement.textContent).toContain(
-      'El incidente cambió desde la última lectura. Recarga los datos e inténtalo de nuevo.',
+      'El incidente cambió desde la última lectura. Se muestra el estado actual del servidor; revisa los datos e inténtalo de nuevo.',
     );
     expect(fixture.nativeElement.textContent).toContain('Título de Alex');
     expect(

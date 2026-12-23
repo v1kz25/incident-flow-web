@@ -42,6 +42,8 @@ export class IncidentDetail implements OnInit {
   protected readonly savingStatus = signal(false);
   protected readonly savingAssignment = signal(false);
   protected readonly savingEdit = signal(false);
+  protected readonly loadingUsers = signal(false);
+  protected readonly loadingTeams = signal(false);
   protected readonly severityLabels = SEVERITY_LABELS;
   protected readonly statusLabels = STATUS_LABELS;
   protected readonly severities = SEVERITIES;
@@ -192,10 +194,7 @@ export class IncidentDetail implements OnInit {
         this.reloadAfterConflict();
       }
       this.conflictMessage.set(
-        readApiError(
-          error,
-          'El incidente cambió desde la última lectura. Recarga los datos e inténtalo de nuevo.',
-        ),
+        'El incidente cambió desde la última lectura. Se muestra el estado actual del servidor; revisa los datos e inténtalo de nuevo.',
       );
       return;
     }
@@ -217,17 +216,30 @@ export class IncidentDetail implements OnInit {
   }
 
   private loadDirectory(): void {
+    this.loadingTeams.set(true);
     this.directory.listTeams().subscribe({
-      next: (teams) => this.teams.set(teams),
-      error: () => this.teams.set([]),
+      next: (teams) => {
+        this.teams.set(teams);
+        this.loadingTeams.set(false);
+      },
+      error: () => {
+        this.teams.set([]);
+        this.loadingTeams.set(false);
+      },
     });
     if (!this.canManage()) {
       this.users.set([]);
+      this.loadingUsers.set(false);
       return;
     }
+    this.loadingUsers.set(true);
     this.directory.listUsers().subscribe({
-      next: (users) => this.users.set(users),
+      next: (users) => {
+        this.users.set(users);
+        this.loadingUsers.set(false);
+      },
       error: (error: unknown) => {
+        this.loadingUsers.set(false);
         this.actionError.set(readApiError(error, 'No se pudieron cargar los usuarios.'));
       },
     });
