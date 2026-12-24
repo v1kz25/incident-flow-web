@@ -1,0 +1,17 @@
+.alert {
+  color: #9b1c1c;
+}
+
+button {
+  padding: 0.5rem 0.9rem;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #1d4f91;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+ul {
+  padding-left: 1.2rem;
+}

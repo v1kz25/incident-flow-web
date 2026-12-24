@@ -9,6 +9,14 @@
     <button type="button" (click)="load()">Reintentar</button>
   } @else if (incident(); as current) {
     <h1 id="detail-title">{{ current.title }}</h1>
+
+    @if (actionError(); as message) {
+      <p class="alert" role="alert">{{ message }}</p>
+    }
+    @if (actionMessage(); as message) {
+      <p class="ok" role="status">{{ message }}</p>
+    }
+
     <dl>
       <div>
         <dt>Estado</dt>
@@ -41,5 +49,47 @@
     </dl>
     <h2>Descripción</h2>
     <p class="description">{{ current.description }}</p>
+
+    @if (canManage()) {
+      <section class="actions" aria-labelledby="lifecycle-title">
+        <h2 id="lifecycle-title">Ciclo de vida</h2>
+        @if (allowedNextStatus(); as next) {
+          <button type="button" (click)="advanceStatus()" [disabled]="savingStatus()">
+            {{ savingStatus() ? 'Actualizando…' : 'Pasar a ' + statusLabels[next] }}
+          </button>
+        } @else {
+          <p>Un incidente resuelto no admite más cambios de estado.</p>
+        }
+      </section>
+
+      <section class="actions" aria-labelledby="assignment-title">
+        <h2 id="assignment-title">Asignación</h2>
+        <form [formGroup]="assignmentForm" (ngSubmit)="saveAssignment()">
+          <div class="field">
+            <label for="assigneeId">Responsable</label>
+            <select id="assigneeId" formControlName="assigneeId">
+              <option value="">Sin asignar</option>
+              @for (user of assignableUsers(); track user.id) {
+                <option [value]="user.id">{{ user.displayName }} · {{ user.email }}</option>
+              }
+            </select>
+          </div>
+          <div class="field">
+            <label for="teamId">Equipo</label>
+            <select id="teamId" formControlName="teamId">
+              <option value="">Usar el equipo del responsable</option>
+              @for (team of teams(); track team.id) {
+                <option [value]="team.id">{{ team.name }}</option>
+              }
+            </select>
+          </div>
+          <button type="submit" [disabled]="savingAssignment()">
+            {{ savingAssignment() ? 'Guardando…' : 'Guardar asignación' }}
+          </button>
+        </form>
+      </section>
+    } @else {
+      <p>Solo un agente o administrador puede cambiar el estado o la asignación.</p>
+    }
   }
 </section>
