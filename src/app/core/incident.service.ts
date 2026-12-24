@@ -6,6 +6,7 @@ import {
   AssignIncidentRequest,
   CreateIncidentRequest,
   Incident,
+  UpdateIncidentRequest,
   UpdateIncidentStatusRequest,
 } from './models';
 
@@ -31,5 +32,9 @@ export class IncidentService {
 
   assign(id: number, request: AssignIncidentRequest): Observable<Incident> {
     return this.http.patch<Incident>(`${API_BASE_URL}/incidents/${id}/assignment`, request);
+  }
+
+  update(id: number, request: UpdateIncidentRequest): Observable<Incident> {
+    return this.http.patch<Incident>(`${API_BASE_URL}/incidents/${id}`, request);
   }
 }
